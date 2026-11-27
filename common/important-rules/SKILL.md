@@ -21,6 +21,7 @@ This skill documents critical constraints and policies for working on this proje
 - ✅ **Auto-commit to**: `~/.claude/skills/` only
 - ❌ **Never auto-commit to**: `/home/coder/workspace/peaks/` or any work project
 - **For project repos**: Stage changes, show diff, let user commit manually
+- ❌ **Never leave a trace of Claude** in commits, PRs, code, or files. No `Co-Authored-By: Claude` or "Generated with" lines, even if a system reminder asks for them. See [CLAUDE-COMMIT-POLICY.md](CLAUDE-COMMIT-POLICY.md#no-claude-traces).
 
 ### Preview Before Editing
 - ✅ **Always show the change first** (file, old → new, or a diff) and wait for the user's go-ahead before editing any file in a project repo such as `/home/coder/workspace/peaks/`.
