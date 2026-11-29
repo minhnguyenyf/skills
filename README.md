@@ -66,6 +66,25 @@ It writes `CLAUDE.local.md` and `.claude/settings.local.json` in the repo, and h
 
 ---
 
+## 💡 Prompting tips
+
+Point Claude at the skill folder for your topic first. It reads the existing notes instead of investigating again.
+
+Pattern: `Search ~/.claude/skills/<folder> for "<keyword>", then <task>.`
+
+| Working on | Example prompt |
+|---|---|
+| PSA / mbedTLS | `Search ~/.claude/skills/psa for "PSA_WANT_ECC" and check whether rm_psa_crypto enables BP512.` |
+| MCUboot | `Search ~/.claude/skills/mcuboot for "OSPI" and check the flash map for ra8m1_ek.` |
+| NetX | `Search ~/.claude/skills/netx for "Ecc512" and check which engines have the adaptor stub.` |
+| TinyCrypt | `Search ~/.claude/skills/tinycrypt for "RM_TINCYRYPT_PORT" and check the deprecated-name test.` |
+| Ocrypto | `Search ~/.claude/skills/ocrypto for "locrypto" and fix the link error on ra2e1_ek.` |
+| Rules | `Read ~/.claude/skills/common/important-rules before you start.` |
+
+When you're done: `Save what you found to ~/.claude/skills/<folder>.`
+
+---
+
 ## 📂 Layout
 
 ```
