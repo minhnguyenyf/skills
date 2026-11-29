@@ -19,11 +19,12 @@ Skill library for the **peaks** repo (Renesas RA / FSP: PSA Crypto, mbedTLS, MCU
    ```text
    Set up my Claude skills on this machine:
    1. Check that jq is installed. If it isn't, tell me how to install it and stop.
-   2. Run: bash ~/.claude/skills/common/auto-commit-skills/setup.sh
-   3. Run: bash ~/.claude/skills/common/peaks-project-rules/install.sh ~/workspace/peaks
-   4. Confirm that ~/.claude/settings.json has the auto-commit hooks and that ~/workspace/peaks has CLAUDE.local.md.
-   5. Don't commit or push anything in ~/workspace/peaks.
-   Tell me what you set up and anything that failed, and remind me to restart Claude Code.
+   2. Read every skill in ~/.claude/skills/common/ (auto-commit-skills, budget-optimization, code-review, important-rules, knowledge-capture, peaks-project-rules, test-case-rules) and follow their rules for this session.
+   3. Run: bash ~/.claude/skills/common/auto-commit-skills/setup.sh
+   4. Run: bash ~/.claude/skills/common/peaks-project-rules/install.sh ~/workspace/peaks
+   5. Confirm that ~/.claude/settings.json has the auto-commit hooks and that ~/workspace/peaks has CLAUDE.local.md.
+   6. Don't commit or push anything in ~/workspace/peaks.
+   Tell me what you set up, which common rules you read, and anything that failed, and remind me to restart Claude Code.
    ```
    Restart Claude Code when it finishes.
 
