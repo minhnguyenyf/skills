@@ -50,6 +50,8 @@ description: NetX secure crypto (rm_netx_secure_crypto) calling the SCE/RSIP ada
 - Wrapped P-512 key = 84 B on E51A/E50D (wrapping word size 5, `ECC_512_PRIVATE_KEY_HRK_LENGTH_BITS` = 672). `NX_CRYPTO_ECDH_MAX_KEY_SIZE` is 84 in `test_files/ra_cfg/fsp_cfg/rm_netx_secure_crypto_cfg.h` (library default 68).
 - Public key format: E11A, E31A, E51A and E50D return a plain X||Y key. SCE7 and SCE9 return a formatted key.
 - P-512 key generation (`rm_netx_secure_crypto.c`) calls `HW_SCE_GenerateEccP512RandomKeyIndexSubAdaptor`.
+- Build break (2026-11-30): `rm_netx_secure_crypto.c:168` uses `sce_ecc512_public_key_index_t` on every engine. Submodule `b55d8c18` (the pointer peaks records) defines it only for rsip_e51a/e50d; `a7ad7284` ("Add new typedef") adds sce7 only. Compile fails on ra6m3_ek, ra6m4_ek, ra4c1_ek with `b55d8c18`; sce9, e11a, e31a, sce5, sce5b still lack it at `a7ad7284`.
+- Stack (ra6m3_ek, `-fstack-usage`): largest NetX frame is `sce_nx_crypto_ecdsa_verify` at 496 B; main stack is 0x2000 in `projects/rm_netx_secure_crypto.xml`. The module uses no heap.
 - Develop's verify `sign` buffer is `LARGEST_SUPPORTED_SIGNATURE_SIZE_WORDS` (24 words on SCE7), which is correct. A 12-word buffer existed only in branch commits before `8b1cbde25af`.
 - Open: `TC_API_NX_CRYPTO_ECDSA_KEYGEN_TEST` fails on ra6m3_ek (SCE7), P-256, at the verify step (`tg3.c:551`, 131081). Checked 2026-11-30: every P-256 keygen, sign, and verify value on SCE7 matches develop. SCE7/SCE9 submodule changes are additive (stubs, P-512 struct, defines); no `primitive` file changed. Next: run develop on ra6m3_ek to confirm it is a regression, then bisect.
 - Open: check the sce5 and sce5b builds before relying on their stubs.
