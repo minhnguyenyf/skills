@@ -42,11 +42,14 @@ description: NetX secure crypto (rm_netx_secure_crypto) calling the SCE/RSIP ada
 - Related: `psa/mbedtls-v4-migration-notes/mbedtls-v3-notes.md` has the full adaptor coverage table for `rm_psa_crypto`.
 
 ## Branch FSPRA-5013_Support_ECC_bp512r1_PSA_NetX (status)
-- Goal: Brainpool P-512 (bp512r1) ECDH and ECDSA in `rm_netx_secure_crypto`. Real support only on RSIP-E51A and RSIP-E50D. Other engines use the stubs above.
-- Macros (`inc/rm_netx_secure_crypto.h`): `P512_CURVE_SIZE_BYTES` = 64. `LARGEST_FORMATTED_ECC_PUBLIC_KEY_WORDS` = 37 on E51A/E50D, else 32. `LARGEST_CURVE_SIZE_BYTES` follows the same split. `ECC_WRAPPED_KEY_SIZE(bits)` maps curves under 256 bits to the 256-bit wrapped size.
-- Public key format: E11A, E31A, E51A and E50D return a plain X||Y key. SCE7 and SCE9 return a formatted key. Branch on `BSP_FEATURE_RSIP_RSIP_E51A/E50D_SUPPORTED`.
-- Key generation for P-512 (`rm_netx_secure_crypto.c`) calls `HW_SCE_GenerateEccP512RandomKeyIndexSubAdaptor` on E51A and E50D only.
-- Tests: `!test/rm_netx_secure_crypto_tests_tg3.c` changed. `!example/rm_netx_secure_crypto_example.c` added (about 187 lines).
-- History (key commits): "Disable bp512r1 for NetX sw since library didn't support", "Modify ECDH max key size for NetX", "Add missing NetX bp512r1 ECDH implement".
-- Uncommitted in the working tree: `nx_crypto_ecdh_alt_process.c` (not part of this note).
-- Open: the link error for `HW_SCE_Ecc512ScalarMultiplicationSubAdaptor` is covered by the stubs. Check the sce5 and sce5b builds before relying on them.
+- Goal: Brainpool P-512 (bp512r1) ECDH and ECDSA in `rm_netx_secure_crypto`. Real support only on RSIP-E51A and RSIP-E50D. Other engines link the stubs above (adaptor method; NetX code has no engine guards).
+- Software-only builds: the NetX library has no Brainpool curve (only the ID in `nx_crypto_const.h`). BP512 tests in `!test/rm_netx_secure_crypto_tests_tg3.c` run only when `(E51A || E50D) && NETX_SECURE_CRYPTO_NX_CRYPTO_METHODS_ECC_ALT == 1`.
+- Macros (`inc/rm_netx_secure_crypto.h`): `P512_CURVE_SIZE_BYTES` = 64. `LARGEST_FORMATTED_ECC_PUBLIC_KEY_WORDS` = 37 on E51A/E50D, else 32. `LARGEST_CURVE_SIZE_BYTES` = P512 on E51A/E50D, else P384.
+- `LARGEST_SUPPORTED_SIGNATURE_SIZE_WORDS` must be `LARGEST_CURVE_SIZE_BYTES >> 1`. With the P384 value, the wrapper buffer (`nx_crypto_ecdsa_alt.c:132`) is 96 B, a P-512 signature is 128 B, and E51A/E50D boards hang in the BP512 test.
+- `ECC_WRAPPED_KEY_SIZE(bits)` maps curves under 256 bits to 256. On SCE7 it equals develop's sizes: P-256 64 B, P-384 80 B (wrapping word size 8).
+- Wrapped P-512 key = 84 B on E51A/E50D (wrapping word size 5, `ECC_512_PRIVATE_KEY_HRK_LENGTH_BITS` = 672). `NX_CRYPTO_ECDH_MAX_KEY_SIZE` is 84 in `test_files/ra_cfg/fsp_cfg/rm_netx_secure_crypto_cfg.h` (library default 68).
+- Public key format: E11A, E31A, E51A and E50D return a plain X||Y key. SCE7 and SCE9 return a formatted key.
+- P-512 key generation (`rm_netx_secure_crypto.c`) calls `HW_SCE_GenerateEccP512RandomKeyIndexSubAdaptor`.
+- Develop's verify `sign` buffer is `LARGEST_SUPPORTED_SIGNATURE_SIZE_WORDS` (24 words on SCE7), which is correct. A 12-word buffer existed only in branch commits before `8b1cbde25af`.
+- Open: `TC_API_NX_CRYPTO_ECDSA_KEYGEN_TEST` fails on ra6m3_ek (SCE7), P-256, at the verify step (`tg3.c:551`, 131081). Checked 2026-11-30: every P-256 keygen, sign, and verify value on SCE7 matches develop. SCE7/SCE9 submodule changes are additive (stubs, P-512 struct, defines); no `primitive` file changed. Next: run develop on ra6m3_ek to confirm it is a regression, then bisect.
+- Open: check the sce5 and sce5b builds before relying on their stubs.
